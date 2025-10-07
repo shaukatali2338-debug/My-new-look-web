@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #4338ca;
+      --accent: #3b82f6;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --gray: #6b7280;
+      --white: #ffffff;
+      --bg: #f4f6fb;
+    }
+code
+Code
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: #111827;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  color: var(--white);
+  padding: 14px 0;
+  position: fixed;
+  width: 100%;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.header .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+}
+
+.header-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  top: 50%;
+  left: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  transition: width 0.4s ease, height 0.4s ease;
+}
+
+.btn:hover::after {
+  width: 250%;
+  height: 250%;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  background: var(--secondary);
+}
+
+.btn-success {
+  background: var(--success);
+  color: var(--white);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--white);
+}
+
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--white);
+}
+
+.btn-icon:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Sidebar */
+.sidebar {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  bottom: 0;
+  width: 240px;
+  background: var(--white);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  z-index: 900;
+}
+
+.sidebar.active {
+  left: -240px;
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 20px 0;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px;
+  color: var(--gray);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.sidebar-link:hover, .sidebar-link.active {
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--primary);
+}
+
+/* Main content */
+.main-content {
+  margin-top: 70px;
+  margin-left: 240px;
+  padding: 25px;
+  transition: all 0.3s ease;
+}
+
+.main-content.full-width {
+  margin-left: 0;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-box i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray);
+}
+
+.search-box input {
+  padding: 8px 12px 8px 36px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  width: 220px;
+  transition: all 0.3s;
+}
+
+.search-box input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+  outline: none;
+}
+
+/* Cards */
+.card, .stat-card {
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  padding: 20px;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+
+.card:hover, .stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.stat-card h3 {
+  color: var(--gray);
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.stat-card p {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* User cards */
+.user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.user-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px;
+  transition: all 0.2s;
+}
+
+.user-card:hover {
+  border-color: var(--primary);
+  background: rgba(79, 70, 229, 0.02);
+}
+
+.user-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 10px;
+}
+
+.user-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.user-status.active {
+  background: rgba(34, 197, 94, 0.1);
+  color: var(--success);
+}
+
+.user-status.inactive {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+}
+
+.form-control {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+  outline: none;
+}
+
+.user-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+/* Alert */
+.alert {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 1100;
+  animation: slideIn 0.3s ease;
+}
+
+.alert-success {
+  background: var(--success);
+}
+
+.alert-error {
+  background: var(--danger);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Floating Add Button (Mobile) */
+.fab {
+  display: none;
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: var(--primary);
+  color: white;
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  border: none;
+  font-size: 1.4rem;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  z-index: 1200;
+}
+
+.fab:hover {
+  transform: scale(1.1);
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    left: -240px;
+  }
+  .sidebar.active {
+    left: 0;
+  }
+  .main-content {
+    margin-left: 0;
+  }
+  .fab {
+    display: flex;
+  }
+}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-left">
+        <button class="btn btn-icon" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+        <h1 class="header-title"><i class="fas fa-users-cog"></i> User Management</h1>
+      </div>
+      <button class="btn btn-icon"><i class="fas fa-bell"></i></button>
+    </div>
+  </header>
+  <aside class="sidebar" id="sidebar">
+    <ul class="sidebar-menu">
+      <li><a href="index.html" class="sidebar-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+      <li><a href="admin.html" class="sidebar-link"><i class="fas fa-user-plus"></i> Add User</a></li>
+      <li><a href="dashboard.html" class="sidebar-link active"><i class="fas fa-users-cog"></i> Manage Users</a></li>
+      <li><a href="settings.html" class="sidebar-link"><i class="fas fa-cog"></i> Settings</a></li>
+    </ul>
+  </aside>
+  <main class="main-content" id="mainContent">
+    <div class="page-header">
+      <h1 class="page-title"><i class="fas fa-users"></i> Manage Users</h1>
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search users..." oninput="filterUsers()">
+      </div>
+      <button class="btn btn-primary" onclick="window.location.href='admin.html'"><i class="fas fa-user-plus"></i> Add User</button>
+    </div>
+code
+Code
+<div class="stats-grid">
+  <div class="stat-card"><h3>Total Users</h3><p id="totalUsers">0</p></div>
+  <div class="stat-card"><h3>Active Users</h3><p id="activeUsers">0</p></div>
+  <div class="stat-card"><h3>Inactive Users</h3><p id="inactiveUsers">0</p></div>
+</div>
+
+<div class="card">
+  <div id="userList" class="user-list">
+    <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading users...</div>
+  </div>
+</div>
+  </main>
+<button class="fab" onclick="window.location.href='admin.html'"><i class="fas fa-plus"></i></button>
+  <script type="module">
+    import { db } from "./firebase-config.js";
+    import { ref, get, update, remove, onValue } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-database.js";
+
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('active');
+      mainContent.classList.toggle('full-width');
+    });
+
+    const userListEl = document.getElementById('userList');
+    let allUsers = {};
+
+    const usersRef = ref(db, "userinfo");
+    onValue(usersRef, (snapshot) => {
+      if (snapshot.exists()) {
+        allUsers = snapshot.val();
+        renderUsers(allUsers);
+        updateStats(allUsers);
+      } else {
+        userListEl.innerHTML = '<div class="no-users">No users found.</div>';
+      }
+    });
+
+    function renderUsers(users) {
+      userListEl.innerHTML = '';
+      for (const [username, user] of Object.entries(users)) {
+        userListEl.innerHTML += `
+          <div class="user-card">
+            <div class="user-header">
+              <h3>${username}</h3>
+              <span class="user-status ${user.status}"><i class="fas fa-circle"></i> ${user.status}</span>
+            </div>
+            <div class="user-details">
+              <div><label>Password</label><input type="text" id="password-${username}" value="${user.password || ''}" class="form-control"></div>
+              <div><label>Status</label><select id="status-${username}" class="form-control">
+                <option value="active" ${user.status==='active'?'selected':''}>Active</option>
+                <option value="inactive" ${user.status==='inactive'?'selected':''}>Inactive</option>
+              </select></div>
+              <div><label>Validity</label><input type="text" id="validity-${username}" value="${user.validity || ''}" class="form-control"></div>
+            </div>
+            <div class="user-actions">
+              <button class="btn btn-success" onclick="updateUser('${username}')"><i class="fas fa-save"></i> Update</button>
+              <button class="btn btn-danger" onclick="deleteUser('${username}')"><i class="fas fa-trash"></i> Delete</button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function updateStats(users) {
+      const total = Object.keys(users).length;
+      const active = Object.values(users).filter(u => u.status === 'active').length;
+      const inactive = total - active;
+      document.getElementById('totalUsers').textContent = total;
+      document.getElementById('activeUsers').textContent = active;
+      document.getElementById('inactiveUsers').textContent = inactive;
+    }
+
+    window.filterUsers = function() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = Object.fromEntries(Object.entries(allUsers).filter(([k]) => k.toLowerCase().includes(search)));
+      renderUsers(filtered);
+    };
+
+    window.updateUser = function(username) {
+      const password = document.getElementById(`password-${username}`).value;
+      const status = document.getElementById(`status-${username}`).value;
+      const validity = document.getElementById(`validity-${username}`).value;
+      update(ref(db, `userinfo/${username}`), { password, status, validity })
+        .then(() => showAlert(`User ${username} updated!`, 'success'))
+        .catch(e => showAlert(e.message, 'error'));
+    };
+
+    window.deleteUser = function(username) {
+      if (confirm(`Delete ${username}?`)) {
+        remove(ref(db, `userinfo/${username}`))
+          .then(() => showAlert(`${username} deleted!`, 'success'))
+          .catch(e => showAlert(e.message, 'error'));
+      }
+    };
+
+    function showAlert(msg, type) {
+      const el = document.createElement('div');
+      el.className = `alert alert-${type}`;
+      el.innerHTML = `<i class="fas ${type==='success'?'fa-check-circle':'fa-times-circle'}"></i>${msg}`;
+      document.body.appendChild(el
+      setTimeout(() => {
+        alert.remove();
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
+In this, you can add any picture of your choice and give it a good look and send me the complete code.
+Model
+I will provide the complete code, including the HTML structure you provided, and add a placeholder image in the header.
+code
+Html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #4338ca;
+      --accent: #3b82f6;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --gray: #6b7280;
+      --white: #ffffff;
+      --bg: #f4f6fb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: #111827;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      color: var(--white);
+      padding: 14px 0;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .header .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+
+    .header-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Added style for the image in the header */
+    .header-image {
+      height: 40px; /* Adjust as needed */
+      width: 40px;  /* Adjust as needed */
+      border-radius: 50%; /* Makes the image round */
+      object-fit: cover; /* Ensures the image covers the area without distortion */
+      margin-right: 15px; /* Space between image and bell icon */
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 0;
+      top: 50%;
+      left: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      transition: width 0.4s ease, height 0.4s ease;
+    }
+
+    .btn:hover::after {
+      width: 250%;
+      height: 250%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: var(--white);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: var(--white);
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--white);
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      bottom: 0;
+      width: 240px;
+      background: var(--white);
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      z-index: 900;
+    }
+
+    .sidebar.active {
+      left: -240px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 20px 0;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 22px;
+      color: var(--gray);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .sidebar-link:hover, .sidebar-link.active {
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--primary);
+    }
+
+    /* Main content */
+    .main-content {
+      margin-top: 70px;
+      margin-left: 240px;
+      padding: 25px;
+      transition: all 0.3s ease;
+    }
+
+    .main-content.full-width {
+      margin-left: 0;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+    }
+
+    .search-box input {
+      padding: 8px 12px 8px 36px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      width: 220px;
+      transition: all 0.3s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+      outline: none;
+    }
+
+    /* Cards */
+    .card, .stat-card {
+      background: var(--white);
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+      padding: 20px;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover, .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card h3 {
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .stat-card p {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* User cards */
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .user-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 18px;
+      transition: all 0.2s;
+    }
+
+    .user-card:hover {
+      border-color: var(--primary);
+      background: rgba(79, 70, 229, 0.02);
+    }
+
+    .user-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+    }
+
+    .user-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .user-status.active {
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--success);
+    }
+
+    .user-status.inactive {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+      outline: none;
+    }
+
+<div style="display: flex; align-items: center;">
+  <img src="https://via.placeholder.com/40/FFFFFF/4F46E5?text=User" alt="User Profile" class="header-image"> 
+  <button class="btn btn-icon"><i class="fas fa-bell"></i></button>
+</div>
+.header-image {
+  height: 40px; 
+  width: 40px;  
+  border-radius: 50%; 
+  object-fit: cover; 
+  margin-right: 15px; 
+}
